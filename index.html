@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Defense Meter — U.S. military spending, per second</title>
+<meta name="description" content="A live counter of how much the United States spends on defense — about $26,595 every second — what it buys, and where it lands. Built from public appropriations data.">
+
+<!-- Social / share cards -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="The U.S. spends ~$26,595 every second on defense.">
+<meta property="og:description" content="A live readout of what that buys — and where it lands. Built entirely from public appropriations data.">
+<meta property="og:image" content="assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The U.S. spends ~$26,595 every second on defense.">
+<meta name="twitter:description" content="A live readout of what that buys — and where it lands. Public data only.">
+<meta name="twitter:image" content="assets/og-image.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ───────────────── Masthead classification banner ───────────────── -->
+<div class="banner">
+  <span><span class="dot"></span>Unclassified // for public release</span>
+  <span>FY2026 enacted appropriation · <b>$838.7B</b></span>
+</div>
+
+<!-- ───────────────── HERO ───────────────── -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">A live readout of U.S. defense spending</p>
+    <h1 class="hero__thesis">The United States spends <span class="amber" id="thesisRate">$26,595</span> on defense <span class="amber">every second.</span></h1>
+
+    <div class="toggle" role="group" aria-label="Choose which spending total to count">
+      <button id="btnDod"      aria-pressed="true">DoD appropriation · $838.7B</button>
+      <button id="btnNational" aria-pressed="false">Total national defense · &gt;$1.0T</button>
+    </div>
+    <p class="toggle__note" id="viewNote"></p>
+
+    <div class="meter">
+      <div class="meter__since">
+        <p class="meter__label">Spent since you opened this page</p>
+        <div class="meter__big tab-num" id="sinceTotal"><span class="cur">$</span>0</div>
+        <p class="meter__cap" id="sinceCap">Counting at the enacted rate, spread evenly across the year. This is a burn-rate estimate, not live telemetry.</p>
+      </div>
+      <div class="rates">
+        <div class="rate"><span>Per minute</span><b class="tab-num" id="rMin">—</b></div>
+        <div class="rate"><span>Per hour</span><b class="tab-num" id="rHour">—</b></div>
+        <div class="rate"><span>Per day</span><b class="tab-num" id="rDay">—</b></div>
+        <div class="rate"><span>Per year</span><b class="tab-num" id="rYear">—</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── SIGNATURE: live receipt ───────────────── -->
+<section class="receipt-band">
+  <div class="wrap receipt-grid">
+    <div class="receipt-copy">
+      <p class="eyebrow">Your visit, itemized</p>
+      <h2 class="sec-head">What your time here bought.</h2>
+      <p class="sec-sub">At this rate, the dollars don't stay abstract for long. Here's what the money spent during your visit could buy outright — each line is an alternative (not a running total), priced at its approximate public unit cost.</p>
+      <div class="receipt-stat">
+        <span class="n tab-num" id="dwellTime">0s</span>
+        <span class="k">time on page</span>
+      </div>
+    </div>
+
+    <div class="receipt" id="receipt" aria-live="polite">
+      <div class="receipt__h">
+        <small>During your visit · register #050</small>
+        <b class="tab-num" id="receiptSpent">$0</b>
+        <small>spent on U.S. defense</small>
+      </div>
+      <hr class="receipt__rule">
+      <p class="receipt__lead">Enough to buy any one of:</p>
+      <div id="receiptRows"></div>
+      <p class="receipt__meta">amounts are alternatives, not a sum<br>this receipt updates in real time</p>
+      <div class="receipt__fade"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── WHERE IT GOES ───────────────── -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">Where it goes</p>
+    <h2 class="sec-head">The budget, by appropriation title.</h2>
+    <p class="sec-sub">The defense appropriation splits into a handful of big buckets. Each line below is counting up its own share, live — together they make the whole.</p>
+    <div class="ledger" id="ledger"></div>
+  </div>
+</section>
+
+<!-- ───────────────── WHAT IT BUYS ───────────────── -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">What it buys</p>
+    <h2 class="sec-head">One every…</h2>
+    <p class="sec-sub">Divide the per-second spend by an item's price tag and you get its cadence — how often the budget covers another one. Counts below tick up from the moment you arrived.</p>
+    <div class="buys" id="buys"></div>
+  </div>
+</section>
+
+<!-- ───────────────── WHERE IT LANDS ───────────────── -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">Where it lands</p>
+    <h2 class="sec-head">The money has a zip code.</h2>
+    <p class="sec-sub">Defense dollars concentrate in a short list of states. Below: total defense spending by state (contracts, grants and personnel), FY2024 — and the remarkable cluster of contractors around the Pentagon.</p>
+
+    <div class="map-grid">
+      <div>
+        <div class="mapwrap">
+          <svg class="tilemap" id="tilemap" viewBox="0 0 460 320" role="img" aria-label="Tile-grid map of U.S. defense spending by state"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <div class="legend">
+          <span>Lower</span>
+          <span class="swatches" id="legendSwatches"></span>
+          <span>$76.2B (VA)</span>
+          <span style="margin-left:14px">▢ outside top&nbsp;10</span>
+        </div>
+      </div>
+
+      <aside class="beltway">
+        <div class="beltway__h">Four of the five biggest contractors sit within ~25 miles of the Pentagon.</div>
+        <p class="beltway__p">By recent annual prime-contract obligations. The <b>pins</b> mark headquarters inside the D.C. beltway.</p>
+        <div id="contractors"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── BEYOND U.S. BORDERS ───────────────── -->
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">Beyond U.S. borders</p>
+    <h2 class="sec-head">The footprint is global.</h2>
+    <p class="sec-sub">Defense spending doesn't stop at the water's edge. The United States keeps the largest overseas military presence of any nation — and funds the militaries of partner states through Foreign Military Financing.</p>
+
+    <div class="gstats" id="gstats"></div>
+
+    <div class="gcols">
+      <div class="gcol">
+        <h3 class="gcol__h">Troops stationed abroad</h3>
+        <p class="gcol__p">Active-duty personnel by host country (DoD/DMDC, recent). Germany's total is being drawn down.</p>
+        <div id="troops"></div>
+      </div>
+      <div class="gcol">
+        <h3 class="gcol__h">Security aid, by recipient</h3>
+        <p class="gcol__p">Foreign Military Financing, recent annual amounts — about <b id="aidPerSec">$318</b>/sec combined. Wartime supplementals are separate.</p>
+        <div id="aid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── METHODOLOGY ───────────────── -->
+<section class="method">
+  <div class="wrap">
+    <p class="eyebrow">How this is built</p>
+    <h2 class="sec-head">Methodology &amp; sources.</h2>
+    <div class="method__cols">
+      <div>
+        <h3>What the counter is</h3>
+        <p>This is a <b>burn-rate</b> visualization, the same idea as a national debt clock. There is no public real-time feed of money leaving the Treasury, and there is none of munitions fired — those data don't exist publicly, and for live operations they never will.</p>
+        <p>So every counter here takes a <b>real, enacted annual figure</b> and spreads it evenly across the 31,536,000 seconds in a year. The "what it buys" cadences divide that per-second rate by an item's approximate public unit cost. These are honest estimates of scale, not measurements of specific events.</p>
+        <h3 style="margin-top:24px">What's approximate</h3>
+        <p>The budget-title split and the per-unit hardware costs are rounded figures drawn from public budget-justification documents and reporting; treat them as order-of-magnitude. The toplines and state figures are official.</p>
+      </div>
+      <div>
+        <h3>Sources</h3>
+        <ul class="srclist" id="sources"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── FOOTER ───────────────── -->
+<footer class="foot">
+  <b>The Defense Meter</b> — built from public data. Not affiliated with, or endorsed by, any government agency or contractor.<br>
+  Figures are estimates of scale derived from enacted appropriations; see methodology above. Counters reset on page load.<br>
+  <a class="share" id="shareBtn" href="#" target="_blank" rel="noopener">Share on X →</a>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
